@@ -1,141 +1,315 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Poster UPEA 25 Años</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UPEA 25 Años – Poster 300×600</title>
   <style>
+    :root {
+      --poster-w: 300px;   /* ancho total del poster (desktop) */
+      --poster-h: 600px;   /* alto total del poster (desktop) */
+      --flag-tile: 22px;   /* tamaño banderitas */
+      --gap: 10px;
+      --radius: 12px;
+      --font: "Inter", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 0;
-      font-family: Arial, sans-serif;
-      background: #f9f9f9;
+      min-height: 100vh;
+      display: grid;
+      place-content: center;
+      background: #0e0f12;
+      font-family: var(--font);
+      color: #111;
+      -webkit-tap-highlight-color: transparent;
     }
+
+    /* Marco del poster */
+    .poster-wrap {
+      position: relative;
+      width: var(--poster-w);
+      height: var(--poster-h);
+      border-radius: var(--radius);
+      background: #f7f7f7;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+
+    /* Banderas en los cuatro bordes */
+    .flags-edge { position: absolute; inset: 0; pointer-events: none; }
+    .edge-strip { position: absolute; display: flex; gap: 0; }
+    .edge-strip img { width: var(--flag-tile); height: var(--flag-tile); object-fit: cover; display: block; }
+    .edge-top    { top: 0; left: 0; right: 0; height: var(--flag-tile); align-items: center; }
+    .edge-bottom { bottom: 0; left: 0; right: 0; height: var(--flag-tile); align-items: center; }
+    .edge-left   { top: 0; bottom: 0; left: 0; width: var(--flag-tile); flex-direction: column; }
+    .edge-right  { top: 0; bottom: 0; right: 0; width: var(--flag-tile); flex-direction: column; }
+
+    /* Lienzo interno con padding para no chocar con banderas */
     .poster {
-      width: 300px;
-      margin: auto;
-      background: #fff;
-      border: 2px solid #000;
-      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      position: absolute;
+      inset: calc(var(--flag-tile) + 2px);
+      border-radius: calc(var(--radius) - 6px);
+      background: white;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden; /* el scroll va en .mural */
     }
-    .header {
+
+    /* Encabezado: escudos + lema */
+    header {
+      padding: 8px var(--gap) 6px;
       text-align: center;
-      padding: 10px;
+      border-bottom: 1px solid #e9e9e9;
+      background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
+      position: sticky; /* se mantiene visible al hacer scroll */
+      top: 0;
+      z-index: 2;
     }
-    .header img {
-      width: 60px;
-      margin: 0 5px;
+    .escudos {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr; /* izq-centro-der */
+      align-items: center;
+      gap: var(--gap);
+      margin-bottom: 6px;
     }
+    .escudos img { width: 100%; height: 44px; object-fit: contain; }
+
     .lema {
-      text-align: center;
-      font-size: 14px;
-      font-weight: bold;
-      padding: 10px;
-    }
-    .columna {
-      border-top: 2px solid #000;
-      padding: 10px;
-    }
-    .columna h3 {
-      margin: 5px 0;
-      font-size: 14px;
-      text-align: center;
-    }
-    .columna img {
-      display: block;
-      margin: 5px auto;
-      height: 72px;
-    }
-    .columna p {
+      font-weight: 700;
       font-size: 12px;
-      text-align: justify;
+      line-height: 1.2;
+      color: #1a1a1a;
+      padding: 0 4px;
     }
-    .columna .video {
+
+    /* Contenido principal: columnas independientes apiladas verticalmente */
+    .mural {
+      flex: 1;
+      overflow: auto;         /* scroll vertical interno si excede altura */
+      padding: 8px;
+      display: flex;
+      flex-direction: column; /* apilar una debajo de otra */
+      gap: 8px;               /* separación entre tarjetas */
+      background: #fff;
+    }
+
+    .column-card {
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.12);
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto; /* año, título, imagen, detalle, video */
+      gap: 6px;
+    }
+
+    /* Colores de fondo por columna */
+    .col-1  { background: #0a2a43; color: #f0f6ff; } /* azul marino */
+    .col-2  { background: #b00020; color: #fff6f6; } /* rojo */
+    .col-3  { background: #0c5d2c; color: #ecffef; } /* verde */
+    .col-4  { background: #ffdb3a; color: #1a1a1a; } /* amarillo */
+    .col-5  { background: #ff8f3a; color: #1a1a1a; } /* naranja */
+    .col-6  { background: #6b2ea3; color: #f9efff; } /* morado */
+
+    .row-year   { text-align: center; font-weight: 800; font-size: 14px; }
+    .row-title  { text-align: center; font-weight: 700; font-size: 12px; }
+    .row-detail { font-size: 10.5px; line-height: 1.25; }
+
+    .imgbox {
+      width: 100%; height: 120px; border-radius: 8px; overflow: hidden; background: #f1f1f1;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);
+    }
+    .imgbox img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .video-link { text-decoration: none; display: block; }
+    .thumb {
+      position: relative; width: 100%; height: 110px; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,.25); background: #ececec;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb::after {
+      content: "▶"; position: absolute; inset: 0; display: grid; place-content: center;
+      font-size: 22px; color: white; text-shadow: 0 2px 8px rgba(0,0,0,.6);
+    }
+
+    footer {
+      padding: 6px 8px;
       text-align: center;
-      margin-top: 5px;
+      font-size: 10px; color: #666;
+      border-top: 1px solid #eee;
+      background: #fafafa;
     }
-    .columna .video iframe {
-      width: 90%;
-      height: 60px;
+
+    /* ======= MODO MÓVIL: que se vea como app fullscreen ======= */
+    @media (max-width: 480px) {
+      :root{
+        --poster-w: 100vw;   /* ocupar ancho completo del móvil */
+        --poster-h: 100vh;   /* ocupar alto completo del móvil */
+        --flag-tile: 28px;   /* banderas un poco más grandes en móvil */
+      }
+      body { display: block; background: #000; }
+      .poster-wrap { width: 100vw; height: 100vh; border-radius: 0; }
+      .poster { inset: calc(var(--flag-tile) + 2px); border-radius: 0; }
+
+      .escudos img { height: clamp(48px, 10vw, 64px); }
+      .lema { font-size: clamp(14px, 4vw, 18px); }
+
+      .row-year  { font-size: clamp(16px, 5vw, 22px); }
+      .row-title { font-size: clamp(14px, 4.5vw, 18px); }
+      .row-detail{ font-size: clamp(12px, 3.8vw, 16px); }
+
+      .imgbox { height: clamp(140px, 28vh, 240px); }
+      .thumb  { height: clamp(120px, 24vh, 220px); }
     }
   </style>
 </head>
 <body>
-  <div class="poster">
-    <div class="header">
-      <img src="ESCUDO1.png" alt="Escudo 1">
-      <img src="ESCUDO2.png" alt="Escudo 2">
-      <img src="ESCUDO3.png" alt="Escudo 3">
-    </div>
-    <div class="lema">25 Años de UPEA: Celebrando el Conocimiento en el Bicentenario de Bolivia</div>
-    
-    <!-- Columna 1 -->
-    <div class="columna" style="background:#001f3f; color:white;">
-      <h3>2000</h3>
-      <h3>FUNDACIÓN DE LA UPEA</h3>
-      <img src="IMAGEN_COLUMNA1.png" alt="Imagen 1">
-      <p>La Universidad Pública de El Alto (UPEA) fue creada en un contexto de lucha social y discriminación. Su historia se remonta a 1989, con la fundación de la Universidad Técnica Laboral de El Alto (UTLA), lograda tras una huelga de hambre de 18 días liderada por dirigentes vecinales y estudiantiles. Once años después, en el año 2000, las organizaciones sociales de El Alto formaron el Comité Interinstitucional Pro Universidad. Convocaron a profesionales para enseñar ad honorem y lograron inscribir a 15,000 estudiantes. El 1 de mayo, tomaron los predios de Villa Esperanza.</p>
-      <div class="video">
-        <iframe src="https://www.youtube.com/embed/VIDEO1"></iframe>
-      </div>
+  <div class="poster-wrap" id="poster">
+    <!-- Banderas en los bordes (BANDERA1.png, BANDERA2.png, BANDERA3.png) -->
+    <div class="flags-edge" aria-hidden="true">
+      <div class="edge-strip edge-top"   id="edgeTop"></div>
+      <div class="edge-strip edge-bottom" id="edgeBottom"></div>
+      <div class="edge-strip edge-left"   id="edgeLeft"></div>
+      <div class="edge-strip edge-right"  id="edgeRight"></div>
     </div>
 
-    <!-- Columna 2 -->
-    <div class="columna" style="background:#FF4136; color:white;">
-      <h3>2003</h3>
-      <h3>MOVILIZACIONES EN EL ALTO</h3>
-      <img src="IMAGEN_COLUMNA2.png" alt="Imagen 2">
-      <p>Institucionalización y Autonomía de la UPEA
+    <!-- Contenido principal -->
+    <div class="poster">
+      <header>
+        <div class="escudos">
+          <img src="ESCUDO1.png" alt="Escudo 1" />
+          <img src="ESCUDO2.png" alt="Escudo 2" />
+          <img src="ESCUDO3.png" alt="Escudo 3" />
+        </div>
+        <div class="lema">25 Años de UPEA: Celebrando el Conocimiento en el Bicentenario de Bolivia</div>
+      </header>
+
+      <main class="mural">
+        <!-- Columna 1 -->
+        <section class="column-card col-1" aria-label="Columna 1 – Fundación de la UPEA">
+          <div class="row-year">2000</div>
+          <div class="row-title">FUNDACIÓN DE LA UPEA</div>
+          <div class="row-image"><div class="imgbox"><img src="IMAGEN_COLUMNA1.png" alt="Imagen columna 1" /></div></div>
+          <div class="row-detail">
+            La Universidad Pública de El Alto (UPEA) fue creada en un contexto de lucha social y discriminación. Su historia se remonta a 1989, con la fundación de la Universidad Técnica Laboral de El Alto (UTLA), lograda tras una huelga de hambre de 18 días liderada por dirigentes vecinales y estudiantiles. Once años después, en el año 2000, las organizaciones sociales de El Alto formaron el Comité Interinstitucional Pro Universidad. Convocaron a profesionales para enseñar ad honorem y lograron inscribir a 15,000 estudiantes. El 1 de mayo, tomaron los predios de Villa Esperanza.
+          </div>
+          <a class="video-link" href="https://youtu.be/-_iCECzqius?si=IVp4XG7EWpALqhPt" target="_blank" rel="noopener noreferrer" aria-label="Ver video columna 1">
+            <div class="thumb"><img alt="Video columna 1" src="https://img.youtube.com/vi/-_iCECzqius/hqdefault.jpg" /></div>
+          </a>
+        </section>
+
+        <!-- Columna 2 -->
+        <section class="column-card col-2" aria-label="Columna 2 – Movilizaciones en El Alto">
+          <div class="row-year">2003</div>
+          <div class="row-title">MOVILIZACIONES EN EL ALTO</div>
+          <div class="row-image"><div class="imgbox"><img src="IMAGEN_COLUMNA2.png" alt="Imagen columna 2" /></div></div>
+          <div class="row-detail">
+            Institucionalización y Autonomía de la UPEA
             Pese a los desafíos iniciales, la Universidad Pública de El Alto (UPEA) inició un proceso de institucionalización para consolidar su estructura y gobierno. A mediados del año 2002, el Consejo Universitario fue reinstaurado, convirtiéndose nuevamente en la máxima autoridad de la UPEA. Este consejo, presidido por el Ing. Edwin Callejas, trabajó para que la universidad pudiera integrarse al Sistema de la Universidad Boliviana.
             Un hito crucial en este proceso fueron las primeras elecciones para rector y vicerrector, convocadas para marzo de 2003. Cuatro fórmulas compitieron por los cargos, presentando a un abanico de profesionales de diversas áreas como ingeniería, bioquímica, derecho, educación, agronomía y comunicación. Entre los candidatos se encontraban Alberto Valdivia y Grima Velasco; René Centellas y Consuelo Terrazas; Jorge Echazú y Rodolfo Gutiérrez del Frente Autonomista Universitario; y Juan Domingo Roldán y Edgar Ramos Andrade del Frente “Poder Andino”.
-      <div class="video">
-        <iframe src="https://www.youtube.com/embed/VIDEO2"></iframe>
-      </div>
-    </div>
+            Finalmente, la lucha por una mayor independencia académica rindió frutos en noviembre de 2003. Tras cuatro años de constante reclamo por parte de estudiantes y docentes, fue promulgada una nueva ley que garantizaba la autonomía universitaria para la UPEA, un paso fundamental para su consolidación y desarrollo.
+          </div>
+          <a class="video-link" href="https://youtu.be/ZMTiybKmF6c?si=A02Zu7xY4XIpDvM9" target="_blank" rel="noopener noreferrer" aria-label="Ver video columna 2">
+            <div class="thumb"><img alt="Video columna 2" src="https://img.youtube.com/vi/ZMTiybKmF6c/hqdefault.jpg" /></div>
+          </a>
+        </section>
 
-    <!-- Columna 3 -->
-    <div class="columna" style="background:#2ECC40; color:white;">
-      <h3>2009</h3>
-      <h3>ESTADO PLURINACIONAL</h3>
-      <img src="IMAGEN_COLUMNA3.png" alt="Imagen 3">
-      <p>La Universidad Pública de El Alto (UPEA) fue creada en un contexto de lucha social y discriminación. Su historia se remonta a 1989, con la fundación de la Universidad Técnica Laboral de El Alto (UTLA), lograda tras una huelga de hambre de 18 días liderada por dirigentes vecinales y estudiantiles. Once años después, en el año 2000, las organizaciones sociales de El Alto formaron el Comité Interinstitucional Pro Universidad. Convocaron a profesionales para enseñar ad honorem y lograron inscribir a 15,000 estudiantes. El 1 de mayo, tomaron los predios de Villa Esperanza.</p>
-      <div class="video">
-        <iframe src="https://www.youtube.com/embed/VIDEO3"></iframe>
-      </div>
-    </div>
+        <!-- Columna 3 -->
+        <section class="column-card col-3" aria-label="Columna 3 – Estado Plurinacional">
+          <div class="row-year">2009</div>
+          <div class="row-title">ESTADO PLURINACIONAL</div>
+          <div class="row-image"><div class="imgbox"><img src="IMAGEN_COLUMNA3.png" alt="Imagen columna 3" /></div></div>
+          <div class="row-detail">
+            La Universidad Pública de El Alto (UPEA) fue creada en un contexto de lucha social y discriminación. Su historia se remonta a 1989, con la fundación de la Universidad Técnica Laboral de El Alto (UTLA), lograda tras una huelga de hambre de 18 días liderada por dirigentes vecinales y estudiantiles. Once años después, en el año 2000, las organizaciones sociales de El Alto formaron el Comité Interinstitucional Pro Universidad. Convocaron a profesionales para enseñar ad honorem y lograron inscribir a 15,000 estudiantes. El 1 de mayo, tomaron los predios de Villa Esperanza.
+          </div>
+          <a class="video-link" href="https://youtu.be/Z4JNfMgYE7o?si=uXklcxi0B_WmTFDs" target="_blank" rel="noopener noreferrer" aria-label="Ver video columna 3">
+            <div class="thumb"><img alt="Video columna 3" src="https://img.youtube.com/vi/Z4JNfMgYE7o/hqdefault.jpg" /></div>
+          </a>
+        </section>
 
-    <!-- Columna 4 -->
-    <div class="columna" style="background:#FFDC00; color:black;">
-      <h3>2014</h3>
-      <h3>PRIMEROS RECONOCIMIENTOS ACADÉMICOS</h3>
-      <img src="IMAGEN_COLUMNA4.png" alt="Imagen 4">
-      <p>Los "primeros reconocimientos académicos" en la UPEA pueden referirse a la acreditación de carreras por el CEUB (como Psicología y Comunicación Social) o a la entrega de títulos académicos a los nuevos profesionales por parte de las autoridades de la universidad, como se evidenció en marzo de 2025. También pueden ser reconocimientos externos a la UPEA, como la medalla entregada al Ministro de Educación, Adrián Quelca.</p>
-      <div class="video">
-        <iframe src="https://www.youtube.com/embed/VIDEO4"></iframe>
-      </div>
-    </div>
+        <!-- Columna 4 -->
+        <section class="column-card col-4" aria-label="Columna 4 – Primeros reconocimientos académicos">
+          <div class="row-year">2014</div>
+          <div class="row-title">PRIMEROS RECONOCIMIENTOS ACADÉMICOS</div>
+          <div class="row-image"><div class="imgbox"><img src="IMAGEN_COLUMNA4.png" alt="Imagen columna 4" /></div></div>
+          <div class="row-detail">
+            Los "primeros reconocimientos académicos" en la UPEA pueden referirse a la acreditación de carreras por el CEUB (como Psicología y Comunicación Social) o a la entrega de títulos académicos a los nuevos profesionales por parte de las autoridades de la universidad, como se evidenció en marzo de 2025. También pueden ser reconocimientos externos a la UPEA, como la medalla entregada al Ministro de Educación, Adrián Quelca.
+          </div>
+          <a class="video-link" href="https://youtu.be/9i-WEx0nzjk?si=3ZmfgfVgo3QccYBt" target="_blank" rel="noopener noreferrer" aria-label="Ver video columna 4">
+            <div class="thumb"><img alt="Video columna 4" src="https://img.youtube.com/vi/9i-WEx0nzjk/hqdefault.jpg" /></div>
+          </a>
+        </section>
 
-    <!-- Columna 5 -->
-    <div class="columna" style="background:#FF851B; color:white;">
-      <h3>2020</h3>
-      <h3>Título</h3>
-      <img src="IMAGEN_COLUMNA5.png" alt="Imagen 5">
-      <p>En la Universidad Pública de El Alto (UPEA), la pandemia de 2020 forzó la transición a la educación virtual, lo que implicó desafíos para estudiantes y docentes, especialmente en el acceso a la conectividad y en el desarrollo de competencias digitales, llevando a un uso predominante de actividades asincrónicas y a la necesidad de estrategias para mejorar la participación estudiantil y la calidad del aprendizaje a distancia.</p>
-      <div class="video">
-        <iframe src="https://www.youtube.com/embed/VIDEO5"></iframe>
-      </div>
-    </div>
+        <!-- Columna 5 -->
+        <section class="column-card col-5" aria-label="Columna 5 – Pandemia y educación virtual">
+          <div class="row-year">2020</div>
+          <div class="row-title">PANDEMIA Y EDUCACIÓN VIRTUAL</div>
+          <div class="row-image"><div class="imgbox"><img src="IMAGEN_COLUMNA5.png" alt="Imagen columna 5" /></div></div>
+          <div class="row-detail">
+            En la Universidad Pública de El Alto (UPEA), la pandemia de 2020 forzó la transición a la educación virtual, lo que implicó desafíos para estudiantes y docentes, especialmente en el acceso a la conectividad y en el desarrollo de competencias digitales, llevando a un uso predominante de actividades asincrónicas y a la necesidad de estrategias para mejorar la participación estudiantil y la calidad del aprendizaje a distancia.
+          </div>
+          <a class="video-link" href="https://youtu.be/S1Q9cKnB-3o?si=81LC7T9nW1kz32TI" target="_blank" rel="noopener noreferrer" aria-label="Ver video columna 5">
+            <div class="thumb"><img alt="Video columna 5" src="https://img.youtube.com/vi/S1Q9cKnB-3o/hqdefault.jpg" /></div>
+          </a>
+        </section>
 
-    <!-- Columna 6 -->
-    <div class="columna" style="background:#B10DC9; color:white;">
-      <h3>2025</h3>
-      <h3>BICENTENARIO Y 25 AÑOS DE LA UPEA</h3>
-      <img src="IMAGEN_COLUMNA1.png" alt="Imagen 6">
-      <p>La Universidad Pública del Alto (UPEA) organizó un desfile cívico en la ciudad de El Alto para conmemorar el Bicentenario de Bolivia, reuniendo a estudiantes, docentes y autoridades en una muestra de orgullo nacional y unidad. El rector Carlos Condori y el vicerrector Efraín Chambi resaltaron la importancia de trabajar juntos para fortalecer la educación superior y el desarrollo del país. Con más de 90,000 integrantes, la UPEA reafirma su compromiso con la calidad académica y la defensa de la democracia. La celebración también marcó los 25 años de la universidad, destacando su crecimiento en infraestructura y formación profesional. El evento fue una expresión de esperanza y hermandad para enfrentar los desafíos futuros.</p>
-      <div class="video">
-        <iframe src="https://www.youtube.com/embed/VIDEO6"></iframe>
-      </div>
+        <!-- Columna 6 -->
+        <section class="column-card col-6" aria-label="Columna 6 – Bicentenario y 25 años de la UPEA">
+          <div class="row-year">2005</div>
+          <div class="row-title">BICENTENARIO Y 25 AÑOS DE LA UPEA</div>
+          <div class="row-image"><div class="imgbox"><img src="IMAGEN_COLUMNA6.png" alt="Imagen columna 6" /></div></div>
+          <div class="row-detail">
+            La Universidad Pública del Alto (UPEA) organizó un desfile cívico en la ciudad de El Alto para conmemorar el Bicentenario de Bolivia, reuniendo a estudiantes, docentes y autoridades en una muestra de orgullo nacional y unidad. El rector Carlos Condori y el vicerrector Efraín Chambi resaltaron la importancia de trabajar juntos para fortalecer la educación superior y el desarrollo del país. Con más de 90,000 integrantes, la UPEA reafirma su compromiso con la calidad académica y la defensa de la democracia. La celebración también marcó los 25 años de la universidad, destacando su crecimiento en infraestructura y formación profesional. El evento fue una expresión de esperanza y hermandad para enfrentar los desafíos futuros.
+          </div>
+          <a class="video-link" href="https://youtu.be/hvGq1ZQq7U8?si=ca4j32IOEP59ra33" target="_blank" rel="noopener noreferrer" aria-label="Ver video columna 6">
+            <div class="thumb"><img alt="Video columna 6" src="https://img.youtube.com/vi/hvGq1ZQq7U8/hqdefault.jpg" /></div>
+          </a>
+        </section>
+      </main>
+
+      <footer>
+        * Nota: El color morado se aplicó a la columna 6 (en tu texto aparecía "columna 1" nuevamente). Se puede ajustar.
+      </footer>
     </div>
   </div>
+
+  <script>
+    // === Genera banderas repetidas en todos los bordes ===
+    // Archivos esperados en el mismo directorio: BANDERA1.png, BANDERA2.png, BANDERA3.png
+    const FLAG_SEQUENCE = ["BANDERA1.png", "BANDERA2.png", "BANDERA3.png"]; // en ese orden
+
+    function tileEdge(container, lengthPx) {
+      const tile = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--flag-tile')) || 22;
+      const count = Math.ceil(lengthPx / tile) + 1; // +1 para cubrir bien los extremos
+      for (let i = 0; i < count; i++) {
+        const img = document.createElement('img');
+        img.src = FLAG_SEQUENCE[i % FLAG_SEQUENCE.length];
+        img.alt = 'Bandera ' + ((i % FLAG_SEQUENCE.length) + 1);
+        container.appendChild(img);
+      }
+    }
+
+    function buildBorders() {
+      const poster = document.getElementById('poster');
+      const rect = poster.getBoundingClientRect();
+
+      const top = document.getElementById('edgeTop');
+      const bottom = document.getElementById('edgeBottom');
+      const left = document.getElementById('edgeLeft');
+      const right = document.getElementById('edgeRight');
+
+      // Limpia si redimensiona
+      [top, bottom, left, right].forEach(n => n.innerHTML = '');
+
+      tileEdge(top, rect.width);
+      tileEdge(bottom, rect.width);
+      tileEdge(left, rect.height);
+      tileEdge(right, rect.height);
+    }
+
+    window.addEventListener('load', buildBorders);
+    window.addEventListener('resize', buildBorders);
+  </script>
 </body>
 </html>
-
