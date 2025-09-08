@@ -140,7 +140,20 @@
       border-top: 1px solid #eee;
       background: #fafafa;
     }
-
+.video-container {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; /* Relación de aspecto 16:9 */
+  height: 0;
+  overflow: hidden;
+}
+.video-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
     /* ======= MODO MÓVIL: que se vea como app fullscreen ======= */
     @media (max-width: 480px) {
       :root{
@@ -195,9 +208,9 @@
           <div class="row-detail">
             La Universidad Pública de El Alto (UPEA) fue creada en un contexto de lucha social y discriminación. Su historia se remonta a 1989, con la fundación de la Universidad Técnica Laboral de El Alto (UTLA), lograda tras una huelga de hambre de 18 días liderada por dirigentes vecinales y estudiantiles. Once años después, en el año 2000, las organizaciones sociales de El Alto formaron el Comité Interinstitucional Pro Universidad. Convocaron a profesionales para enseñar ad honorem y lograron inscribir a 15,000 estudiantes. El 1 de mayo, tomaron los predios de Villa Esperanza.
           </div>
-          <iframe width="560" height="315" src="https://www.youtube.com/embed/-_iCECzqius?si=3YMk4YEl_x6T1fpX" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>          
-            <div class="thumb"><img alt="Video columna 1" src="https://img.youtube.com/vi/-_iCECzqius/hqdefault.jpg" /></div>
-          </a>
+          <div class="video-container">
+            <iframe src="https://www.youtube.com/embed/-_iCECzqius?si=3YMk4YEl_x6T1fpX" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
         </section>
 
         <!-- Columna 2 -->
@@ -314,6 +327,7 @@
   </script>
 </body>
 </html>
+
 
 
 
